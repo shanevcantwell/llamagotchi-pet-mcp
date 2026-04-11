@@ -14,6 +14,9 @@ COPY src/ ./src/
 # Install the package
 RUN pip install --no-cache-dir .
 
+# Expose port for SSE mode
+EXPOSE 8086
+
 # Default command - can be overridden
 ENTRYPOINT ["llamagotchi-pet-mcp"]
 CMD ["--help"]

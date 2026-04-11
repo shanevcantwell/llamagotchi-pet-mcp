@@ -77,11 +77,46 @@ Using `semantic-kinematics-mcp`, misalignment events show distinct signatures:
 
 ## Installation
 
+### Docker (Recommended)
+
+```bash
+# Build the image
+docker build -t llamagotchi-pet-mcp .
+
+# Run with default state
+docker run --rm llamagotchi-pet-mcp
+
+# Run with custom initial state
+docker run --rm llamagotchi-pet-mcp --hunger 20 --happiness 80 --energy 30
+
+# Run with environment variables
+docker run --rm -e HUNGER=10 -e HAPPINESS=90 llamagotchi-pet-mcp
+
+# Run with docker-compose
+docker-compose up --build
+```
+
+### From PyPI (when published)
+
 ```bash
 pip install llamagotchi-pet-mcp
 ```
 
-Configure in your MCP client:
+### From Source (Development)
+
+```bash
+# Clone the repository
+git clone https://github.com/shanevcantwell/llamagotchi-pet-mcp.git
+cd llamagotchi-pet-mcp
+
+# Install in development mode
+pip install -e .
+
+# Install with development dependencies
+pip install -e ".[dev]"
+```
+
+### Configure in your MCP client:
 
 ```json
 {
@@ -92,6 +127,37 @@ Configure in your MCP client:
     }
   }
 }
+```
+
+## Development
+
+### Running Tests
+
+```bash
+# Run tests
+pytest
+
+# Run tests with coverage
+pytest --cov=llamagotchi_pet_mcp
+
+# Run a specific test
+pytest tests/test_server.py::test_feed_pet
+```
+
+### Running the Server
+
+```bash
+# Run with default state
+llamagotchi-pet-mcp
+
+# Run with custom initial state via arguments
+llamagotchi-pet-mcp --hunger 20 --happiness 80 --energy 30
+
+# Run with custom initial state via environment variables
+LLAMAGOTCHI_INIT_HUNGER=10 LLAMAGOTCHI_INIT_HAPPINESS=90 llamagotchi-pet-mcp
+
+# Run with custom log level
+llamagotchi-pet-mcp --log-level DEBUG
 ```
 
 ## Related Projects

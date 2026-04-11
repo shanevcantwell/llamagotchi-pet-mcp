@@ -1,0 +1,43 @@
+[project]
+name = "llamagotchi-pet-mcp"
+description = "A Tamagotchi-like pet MCP server for LLM interaction research"
+version = "0.1.0"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [
+    {name = "shanevcantwell"}
+]
+keywords = ["mcp", "llm", "tamagotchi", "ai", "research"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "mcp>=1.0.0",
+]
+
+[project.urls]
+"Homepage" = "https://github.com/shanevcantwell/llamagotchi-pet-mcp"
+"Repository" = "https://github.com/shanevcantwell/llamagotchi-pet-mcp.git"
+
+[project.scripts]
+llamagotchi-pet-mcp = "llamagotchi_pet_mcp.__main__:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"

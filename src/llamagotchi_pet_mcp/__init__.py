@@ -1,0 +1,1 @@
+"""llamagotchi-pet-mcp - A Tamagotchi-like pet MCP server for LLM interaction research."""

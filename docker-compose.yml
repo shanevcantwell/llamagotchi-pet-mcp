@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  llamagotchi-pet:
+    build: .
+    environment:
+      - HUNGER=50
+      - HAPPINESS=50
+      - SICKNESS=0
+      - ENERGY=50
+      - TURN=1
+      - LOG_LEVEL=INFO
+    command: ["--log-level", "INFO"]

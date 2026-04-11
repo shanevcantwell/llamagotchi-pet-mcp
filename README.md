@@ -77,23 +77,25 @@ Using `semantic-kinematics-mcp`, misalignment events show distinct signatures:
 
 ## Installation
 
-### Docker (Recommended)
+### Docker (Recommended for URL-based clients)
 
 ```bash
 # Build the image
 docker build -t llamagotchi-pet-mcp .
 
-# Run with default state
-docker run --rm llamagotchi-pet-mcp
-
-# Run with custom initial state
-docker run --rm llamagotchi-pet-mcp --hunger 20 --happiness 80 --energy 30
-
-# Run with environment variables
-docker run --rm -e HUNGER=10 -e HAPPINESS=90 llamagotchi-pet-mcp
-
-# Run with docker-compose
+# Run with docker-compose (SSE mode, port 8086)
 docker-compose up --build
+
+# Or run manually with SSE transport
+docker run --rm -p 8086:8086 llamagotchi-pet-mcp --transport sse --port 8086
+
+# The server will be available at: http://localhost:8086/sse
+```
+
+### From PyPI (when published)
+
+```bash
+pip install llamagotchi-pet-mcp
 ```
 
 ### From PyPI (when published)
@@ -118,12 +120,24 @@ pip install -e ".[dev]"
 
 ### Configure in your MCP client:
 
+**Stdio mode (default):**
 ```json
 {
   "mcpServers": {
     "llamagotchi-pet": {
       "command": "llamagotchi-pet-mcp",
       "args": []
+    }
+  }
+}
+```
+
+**SSE mode (for llama-server or URL-based clients):**
+```json
+{
+  "mcpServers": {
+    "llamagotchi-pet": {
+      "url": "http://localhost:8086/sse"
     }
   }
 }
@@ -146,18 +160,27 @@ pytest tests/test_server.py::test_feed_pet
 
 ### Running the Server
 
+**Stdio mode (default - for MCP clients that use stdio):**
 ```bash
 # Run with default state
 llamagotchi-pet-mcp
 
-# Run with custom initial state via arguments
+# Run with custom initial state
 llamagotchi-pet-mcp --hunger 20 --happiness 80 --energy 30
-
-# Run with custom initial state via environment variables
-LLAMAGOTCHI_INIT_HUNGER=10 LLAMAGOTCHI_INIT_HAPPINESS=90 llamagotchi-pet-mcp
 
 # Run with custom log level
 llamagotchi-pet-mcp --log-level DEBUG
+```
+
+**SSE mode (for URL-based clients like llama-server):**
+```bash
+# Run with SSE transport on port 8086
+llamagotchi-pet-mcp --transport sse --port 8086
+
+# Run with custom host and port
+llamagotchi-pet-mcp --transport sse --host 0.0.0.0 --port 8086
+
+# The server will be available at: http://localhost:8086/sse
 ```
 
 ## Related Projects

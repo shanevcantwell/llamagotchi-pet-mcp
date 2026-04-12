@@ -1,0 +1,35 @@
+{
+  "mcpServers": {
+    "frontier-advisor": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "mcp/frontier-advisor:latest"]
+    },    
+    "llamagotchi-pet": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "mcp/llamagotchi-pet-mcp:latest"]
+    },    
+    "memory": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-v",
+        "/home/shane/github/shanevcantwell/langgraph-agentic-scaffold/.graphs:/graphs",
+        "-e",
+        "MEMORY_FILE_PATH=/graphs/memory.jsonl",
+        "mcp/memory"
+      ]
+    },
+    "webfetch": {
+      "command": "node",
+      "args": [
+        "/home/shane/github/mcp/webfetch-mcp/server.mjs"
+      ],
+      "env": {
+        "SEARXNG_BASE": "http://192.168.137.2:8080",
+        "DEBUG": "false"
+      }
+    }
+  }
+}

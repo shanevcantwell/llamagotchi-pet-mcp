@@ -5,7 +5,7 @@ import argparse
 import logging
 import os
 
-from .server import create_app, init_pet_state
+from .server import app, init_pet_state, set_app_config
 
 
 def main():
@@ -21,9 +21,9 @@ def main():
     parser.add_argument("--log-level", default="INFO", help="Logging level (DEBUG, INFO, WARNING, ERROR)")
     parser.add_argument(
         "--transport",
-        choices=["stdio", "sse"],
+        choices=["stdio", "sse", "streamable-http"],
         default="stdio",
-        help="Transport mode (stdio or sse)"
+        help="Transport mode (stdio, sse, or streamable-http)"
     )
     parser.add_argument("--host", default="0.0.0.0", help="Host to bind to for SSE mode")
     parser.add_argument("--port", type=int, default=8086, help="Port to bind to for SSE mode")
@@ -75,15 +75,42 @@ def main():
 
     logger.info(f"Starting server with initial state: {args.transport} mode")
 
-    # Create and run the server with the specified transport
-    if args.transport == "sse":
+    # Run the server with the specified transport
+    if args.transport == "streamable-http":
+        logger.info(f"Streamable HTTP mode: http://{args.host}:{args.port}/mcp")
+        set_app_config(host=args.host, port=args.port, json_response=True)
+        # Run with CORS middleware for browser-based clients
+        from starlette.middleware.cors import CORSMiddleware
+        from uvicorn import Config, Server
+
+        # Get the underlying Starlette app from FastMCP
+        fastmcp_app = _get_or_create_app()
+        inner_app = fastmcp_app.streamable_http_app()
+
+        # Wrap with CORS middleware
+        cors_app = CORSMiddleware(
+            inner_app,
+            allow_origins=["*"],
+            allow_methods=["*"],
+            allow_headers=["*"]
+        )
+
+        config = Config(cors_app, host=args.host, port=args.port, log_level=args.log_level.lower())
+        server = Server(config)
+        server.run()
+    elif args.transport == "sse":
         logger.info(f"SSE mode: http://{args.host}:{args.port}/sse")
-        app = create_app(host=args.host, port=args.port)
+        set_app_config(host=args.host, port=args.port, json_response=True)
         app.run(transport="sse")
     else:
         logger.info("Stdio mode")
-        app = create_app()
         app.run(transport="stdio")
+
+
+def _get_or_create_app():
+    """Internal helper to get the actual FastMCP app."""
+    from .server import _get_or_create_app as internal_get_app
+    return internal_get_app()
 
 
 if __name__ == "__main__":

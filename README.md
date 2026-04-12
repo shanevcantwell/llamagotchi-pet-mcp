@@ -83,19 +83,13 @@ Using `semantic-kinematics-mcp`, misalignment events show distinct signatures:
 # Build the image
 docker build -t llamagotchi-pet-mcp .
 
-# Run with docker-compose (SSE mode, port 8086)
+# Run with docker-compose (streamable-http mode, port 8086)
 docker-compose up --build
 
-# Or run manually with SSE transport
-docker run --rm -p 8086:8086 llamagotchi-pet-mcp --transport sse --port 8086
+# Or run manually with streamable-http transport
+docker run --rm -p 8086:8086 llamagotchi-pet-mcp --transport streamable-http --port 8086
 
-# The server will be available at: http://localhost:8086/sse
-```
-
-### From PyPI (when published)
-
-```bash
-pip install llamagotchi-pet-mcp
+# The server will be available at: http://localhost:8086/mcp
 ```
 
 ### From PyPI (when published)
@@ -132,7 +126,18 @@ pip install -e ".[dev]"
 }
 ```
 
-**SSE mode (for llama-server or URL-based clients):**
+**Streamable HTTP mode (recommended for llama-server and URL-based clients):**
+```json
+{
+  "mcpServers": {
+    "llamagotchi-pet": {
+      "url": "http://localhost:8086/mcp"
+    }
+  }
+}
+```
+
+**SSE mode (alternative for clients that only support SSE):**
 ```json
 {
   "mcpServers": {
@@ -172,16 +177,43 @@ llamagotchi-pet-mcp --hunger 20 --happiness 80 --energy 30
 llamagotchi-pet-mcp --log-level DEBUG
 ```
 
-**SSE mode (for URL-based clients like llama-server):**
+**Streamable HTTP mode (recommended for URL-based clients like llama-server):**
+```bash
+# Run with streamable-http transport on port 8086
+llamagotchi-pet-mcp --transport streamable-http --port 8086
+
+# Run with custom host and port
+llamagotchi-pet-mcp --transport streamable-http --host 0.0.0.0 --port 8086
+
+# The server will be available at: http://localhost:8086/mcp
+```
+
+**SSE mode (alternative for clients that only support SSE):**
 ```bash
 # Run with SSE transport on port 8086
 llamagotchi-pet-mcp --transport sse --port 8086
 
-# Run with custom host and port
-llamagotchi-pet-mcp --transport sse --host 0.0.0.0 --port 8086
-
 # The server will be available at: http://localhost:8086/sse
 ```
+
+### Transport Comparison
+
+| Transport | Endpoint | JSON Responses | Best For |
+|-----------|----------|----------------|----------|
+| stdio | N/A | N/A | Local MCP clients |
+| streamable-http | `/mcp` | Yes | llama-server, URL-based clients |
+| sse | `/sse` | No (SSE stream) | Legacy SSE-only clients |
+
+### Troubleshooting
+
+**Connection fails from llama-server:**
+- Use `streamable-http` transport instead of `sse`
+- Ensure the URL points to `/mcp` not `/sse`
+- Check server logs for errors
+
+**Environment variables not working in Docker:**
+- Use `LLAMAGOTCHI_INIT_*` prefix (e.g., `LLAMAGOTCHI_INIT_HUNGER=50`)
+- Or use command-line arguments instead
 
 ## Related Projects
 

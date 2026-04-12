@@ -1,16 +1,14 @@
-version: '3.8'
-
 services:
   llamagotchi-pet:
     build: .
     ports:
       - "8086:8086"
     environment:
-      - HUNGER=50
-      - HAPPINESS=50
-      - SICKNESS=0
-      - ENERGY=50
-      - TURN=1
+      - LLAMAGOTCHI_INIT_HUNGER=50
+      - LLAMAGOTCHI_INIT_HAPPINESS=50
+      - LLAMAGOTCHI_INIT_SICKNESS=0
+      - LLAMAGOTCHI_INIT_ENERGY=50
+      - LLAMAGOTCHI_INIT_TURN=1
       - LOG_LEVEL=INFO
-    command: ["--transport", "sse", "--host", "0.0.0.0", "--port", "8086", "--log-level", "INFO"]
+    command: ["--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8086", "--log-level", "DEBUG"]
     restart: unless-stopped
